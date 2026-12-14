@@ -1,0 +1,11 @@
+# Environment for running the notebooks (Binder uses this file).
+name: iop2026-micromagnetics
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - ubermag=2026.12
+  - oommf=2.1a0
+  - matplotlib
+  - imageio
+  - imageio-ffmpeg

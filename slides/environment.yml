@@ -1,0 +1,19 @@
+# Environment for (re)building the slides and the simulation assets:
+#   micromamba create -f slides/environment.yml -p .tools/env
+name: iop2026-slides
+channels:
+  - conda-forge
+dependencies:
+  - python=3.12
+  - ubermag=2026.12
+  - oommf=2.1a0
+  - matplotlib
+  - imageio
+  - imageio-ffmpeg
+  - pillow
+  - python-pptx
+  - qrcode
+  - lxml
+  - nbformat
+  - nbconvert
+  - ipykernel
