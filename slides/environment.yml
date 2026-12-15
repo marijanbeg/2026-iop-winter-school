@@ -1,5 +1,7 @@
-# Environment for (re)building the slides and the simulation assets:
+# Environment for (re)building the slides and the simulation movies:
 #   micromamba create -f slides/environment.yml -p .tools/env
+# Also needed from the system: xelatex (TeX Live, unicode-math) and the Caladea font for the
+# equation images, and LibreOffice + poppler (pdftoppm) + ImageMagick for slides/preview.sh.
 name: iop2026-slides
 channels:
   - conda-forge
@@ -8,7 +10,7 @@ dependencies:
   - ubermag=2026.12
   - oommf=2.1a0
   - matplotlib
-  - imageio
+  - pyvista
   - imageio-ffmpeg
   - pillow
   - python-pptx

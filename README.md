@@ -25,18 +25,26 @@ jupyter lab notebooks/
 
 ## Slides
 
-`slides/micromagnetics-iop2026.pptx` (16:9, Avenir Next; videos autoplay). The original 2020 workshop deck is
-kept, unchanged, as `slides/slides.pptx`.
+`slides/micromagnetics-iop2026.pptx` is the lecture deck. It is the 2020 workshop deck,
+`slides/slides.pptx` (kept unchanged), with small edits made by a script:
 
-The deck is generated. To rebuild it:
+- obsolete slides removed (organisation, licence, survey);
+- factual fixes, current Ubermag API, and updated links and citations;
+- an extended demagnetisation part;
+- five *"What will we get?"* predict → reveal rounds whose movies are rendered from the simulations in
+  `notebooks/textures.ipynb`, in the style of the original clips;
+- a live-demo slide with Binder and Colab QR codes.
+
+To rebuild it:
 
 ```bash
 micromamba create -f slides/environment.yml -p .tools/env
-micromamba run -p .tools/env python slides/prepare_assets.py   # media from the old deck (needs LibreOffice, poppler)
-micromamba run -p .tools/env jupyter nbconvert --execute --inplace notebooks/micromagnetics-demo.ipynb
-# set SAVE = True in notebooks/textures.ipynb and run it to regenerate slides/assets/sims/
-micromamba run -p .tools/env python slides/build_deck.py
-slides/preview.sh                                              # PDF + contact sheets in slides/preview/
+# 1. record the simulations: set RECORD = True in notebooks/textures.ipynb and run it (in notebooks/)
+# 2. render the movies (top view, spheres + arrows)
+micromamba run -p .tools/env python slides/render3d.py movies notebooks slides/assets/sims
+# 3. apply the edits to the original deck
+micromamba run -p .tools/env python slides/edit_deck.py
+slides/preview.sh   # PDF + contact sheets in slides/preview/ (LibreOffice)
 ```
 
 ## More
