@@ -251,26 +251,6 @@ def chain_frames(name, entry, data):
     return frame, lambda: (panel.close(), end.close())
 
 
-def marks(d, panel, pts, m, scale):
-    """Out-of-plane spins in a view from above: the usual circle with a dot (up, towards the viewer)
-    or with a cross (down), fading in as the spin turns out of the plane."""
-    r = 0.2 * scale
-    for p, v in zip(pts, m):
-        a = float(np.clip((abs(v[2]) - 0.75) / 0.2, 0, 1))
-        if a == 0:
-            continue
-        c = panel.to_px(p)
-        col = tuple(int(255 + (int(ARROW[k:k + 2], 16) - 255) * a) for k in (1, 3, 5))
-        d.ellipse([c[0] - r, c[1] - r, c[0] + r, c[1] + r], fill="white", outline=col, width=max(3, int(r / 6)))
-        if v[2] > 0:
-            q = r * 0.28
-            d.ellipse([c[0] - q, c[1] - q, c[0] + q, c[1] + q], fill=col)
-        else:
-            k = r * 0.62
-            d.line([(c[0] - k, c[1] - k), (c[0] + k, c[1] + k)], fill=col, width=max(3, int(r / 6)))
-            d.line([(c[0] - k, c[1] + k), (c[0] + k, c[1] - k)], fill=col, width=max(3, int(r / 6)))
-
-
 def core_window(data, window):
     """For a periodic sample recorded on every cell: an n x n window (wrapping around the periodic
     edges) centred on the cell where m_z is lowest at the end, and the row through that cell as the
@@ -300,7 +280,7 @@ SIDE_STEP = {"14": 2}
 def film_frames(name, entry, data):
     """2D textures: the top view, straight down, and below it a side view of the row on the dotted
     line. In the top view the spheres are smaller than the arrow heads: a spin pointing up shows its
-    dark arrow tip, a spin pointing down a dark ring (the back of its arrow head) round a blue dot."""
+    dark arrow tip, a spin pointing down only its blue sphere (the arrow points away, behind it)."""
     if entry.get("window"):  # periodic sample: show a window centred on the texture's core
         data = core_window(data, entry["window"])
     k = SIDE_STEP.get(name[:2], 1)
@@ -333,9 +313,7 @@ def film_frames(name, entry, data):
         pa, pb = np.array(top.to_px(a)), np.array(top.to_px(b))
         ext = (pb - pa) / np.linalg.norm(pb - pa) * s_top * 0.45
         dotted(d, pa - ext, pb + ext, colour="#c9d6e3", width=6, step=18)
-        hide = np.abs(mt[:, 2]) >= 0.95  # fully marked as up/down: no glyph under the mark
-        img.alpha_composite(top.draw(tpts, np.where(hide[:, None], 0.0, mt), 0.075, 0.85), (0, 0))
-        marks(ImageDraw.Draw(img), top, tpts, mt, s_top)
+        img.alpha_composite(top.draw(tpts, mt, 0.075, 0.85), (0, 0))
         img.alpha_composite(side.draw(spts, ms, 0.21, 0.85), (0, Ht + 10))
         return img.convert("RGB")
 
@@ -433,7 +411,7 @@ def llg_frames(name, entry, data):
 
 
 def field_frames(name, entry, data):
-    """A vector field M(r, t) on a grid of spins, seen from above at an angle, with the time axis.
+    """A vector field M(r, t) on a grid of spins, seen from above at an angle (no time axis).
     Used for an analytic field (no simulation), paced uniformly in time and looping."""
     tp = data["top_pts"]
     ux, uy = np.unique(tp[:, 0]), np.unique(tp[:, 1])
@@ -446,13 +424,10 @@ def field_frames(name, entry, data):
     Hf += (-Hf) % 2
     c = pts.mean(axis=0)
     panel = Panel(cam, (W, Hf), s, (float(np.dot(c, cam[0])), float(np.dot(c, cam[1]))), (W / 2, Hf / 2))
-    H = Hf + 110
-    t = data["t"]
 
     def frame(x):
-        img = Image.new("RGBA", (W, H), "white")
+        img = Image.new("RGBA", (W, Hf), "white")
         img.alpha_composite(panel.draw(pts, at(data["top"], x), 0.16, 0.72), (0, 0))
-        time_axis(ImageDraw.Draw(img), 500, 1900, Hf + 35, float(np.interp(x, np.arange(len(t)), t)) / t[-1])
         return img.convert("RGB")
 
     return frame, panel.close

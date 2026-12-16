@@ -10,10 +10,25 @@ whether it was done already, so running the script twice changes nothing.
   2. "Magnetisation field": an animated M(r, t) (slides/sims/00_magnetisation-field.mp4)
   3. "Demagnetisation": K_eff of thin films as an equation
   4. Part 3 "Ubermag": a screenshot of ubermag.github.io (slides/assets/fig/ubermag-website.png)
+
+After re-rendering clips in slides/sims/, swap them into the deck without touching anything else:
+
+    cp slides/sims/<name>.* OLD/                    # before re-rendering
+    python slides/sims/sims.py render <name>
+    .tools/env/bin/python slides/patch_deck.py --refresh OLD
+
+Every video, poster and picture in the deck that is byte-identical to a file in OLD gets the new
+file of the same name from slides/sims/. A video whose aspect ratio changed keeps its height and
+centre.
 """
+import argparse
 import copy
+import hashlib
+import io
+import pathlib
 
 from lxml import etree
+from PIL import Image
 from pptx import Presentation
 from pptx.oxml.ns import qn
 from pptx.util import Emu
@@ -159,8 +174,48 @@ def website(prs):
     return "website screenshot: added, link moved under it"
 
 
+# ----------------------------------------------------------------------------- re-rendered clips
+def refresh(prs, old_dir):
+    new = {}  # sha1 of the old bytes -> new bytes
+    for f in pathlib.Path(old_dir).iterdir():
+        g = SIMS / f.name
+        if f.is_file() and g.exists() and f.read_bytes() != g.read_bytes():
+            new[hashlib.sha1(f.read_bytes()).hexdigest()] = (f.name, g.read_bytes())
+    swapped = {}
+    for part in prs.part.package.iter_parts():
+        if str(part.partname).startswith("/ppt/media/") and hasattr(part, "_blob"):
+            k = hashlib.sha1(part.blob).hexdigest()
+            if k in new:
+                part._blob = new[k][1]
+                swapped[str(part.partname)] = new[k][0]
+    for slide in prs.slides:  # a changed aspect ratio: keep the height and the centre of the video
+        for pic in xp(slide._element, ".//p:pic[.//a:videoFile]"):
+            blip = xp(pic, ".//p:blipFill/a:blip")[0]
+            poster = slide.part.related_part(blip.get(qn("r:embed")))
+            if str(poster.partname) not in swapped:
+                continue
+            iw, ih = Image.open(io.BytesIO(poster.blob)).size
+            off, ext = xp(pic, "./p:spPr/a:xfrm/a:off")[0], xp(pic, "./p:spPr/a:xfrm/a:ext")[0]
+            cx, cy = int(ext.get("cx")), int(ext.get("cy"))
+            w = int(cy * iw / ih)
+            if abs(w - cx) > 0.005 * cx:
+                off.set("x", str(int(off.get("x")) + (cx - w) // 2))
+                ext.set("cx", str(w))
+    for name, f in sorted(swapped.items(), key=lambda x: x[1]):
+        print(f"  {name} <- {f}")
+    return f"refresh: {len(swapped)} media parts replaced"
+
+
 def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--refresh", metavar="OLD", help="folder with the clips as they were before re-rendering")
+    args = ap.parse_args()
     prs = Presentation(OUT)
+    if args.refresh:
+        print(refresh(prs, args.refresh))
+        prs.save(OUT)
+        print(f"wrote {OUT}")
+        return
     TEMPLATE["alt"] = copy.deepcopy(alts(find(prs, "Magnetisation field"))[0])
     before = {s.slide_id for s in prs.slides}
     for step in (part0, field_clip, k_eff, website):
