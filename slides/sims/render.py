@@ -23,6 +23,9 @@ GREY = "#7f7f7f"     # labels and time axis
 RED = "#c1272d"      # time marker
 FPS = 25
 FONT = "/usr/share/fonts/truetype/liberation/LiberationSans-{}.ttf"  # Arial metrics
+for _d in (pathlib.Path.home() / "Library/Fonts", pathlib.Path("/Library/Fonts")):  # macOS (brew font-liberation)
+    if not pathlib.Path(FONT.format("Regular")).exists() and (_d / "LiberationSans-Regular.ttf").exists():
+        FONT = str(_d / "LiberationSans-{}.ttf")
 
 
 def font(size, style="Regular"):
@@ -429,6 +432,32 @@ def llg_frames(name, entry, data):
     return frame, lambda: [p.close() for p in panels]
 
 
+def field_frames(name, entry, data):
+    """A vector field M(r, t) on a grid of spins, seen from above at an angle, with the time axis.
+    Used for an analytic field (no simulation), paced uniformly in time and looping."""
+    tp = data["top_pts"]
+    ux, uy = np.unique(tp[:, 0]), np.unique(tp[:, 1])
+    pitch = ux[1] - ux[0]
+    pts = np.column_stack([tp[:, 0] / pitch, tp[:, 1] / pitch, np.zeros(len(tp))])
+    cam = basis("top", elevation=entry.get("elevation", 55))
+    W, nx, ny = 2400, len(ux), len(uy)
+    s = W / (nx + 1.2)
+    Hf = int(round(s * (ny * float(cam[1][1]) + 1.3)))
+    Hf += (-Hf) % 2
+    c = pts.mean(axis=0)
+    panel = Panel(cam, (W, Hf), s, (float(np.dot(c, cam[0])), float(np.dot(c, cam[1]))), (W / 2, Hf / 2))
+    H = Hf + 110
+    t = data["t"]
+
+    def frame(x):
+        img = Image.new("RGBA", (W, H), "white")
+        img.alpha_composite(panel.draw(pts, at(data["top"], x), 0.16, 0.72), (0, 0))
+        time_axis(ImageDraw.Draw(img), 500, 1900, Hf + 35, float(np.interp(x, np.arange(len(t)), t)) / t[-1])
+        return img.convert("RGB")
+
+    return frame, panel.close
+
+
 # ----------------------------------------------------------------------------- movie
 def encode(frames_dir, out):
     subprocess.run([imageio_ffmpeg.get_ffmpeg_exe(), "-y", "-loglevel", "error", "-framerate", str(FPS),
@@ -457,7 +486,7 @@ def write_movie(frame, xs, out, hold=(0.8, 2.0)):
 
 
 LAYOUTS = {"chain": chain_frames, "film": film_frames, "spin": spin_frames, "ring": ring_frames,
-           "llg": llg_frames}
+           "llg": llg_frames, "field": field_frames}
 
 
 def render(name, entry, frames_only=None):
@@ -465,11 +494,14 @@ def render(name, entry, frames_only=None):
     kind = entry["kind"]
     layout = "llg" if entry.get("parts") else entry.get("display", kind)
     frame, close = LAYOUTS[layout](name, entry, data)
-    seconds = 9.0 if layout == "llg" else {"spin": 6.0}.get(kind, 7.0)
-    xs = pace(data, kind, seconds)
+    seconds = 9.0 if layout == "llg" else {"spin": 6.0, "field": 8.0}.get(kind, 7.0)
+    xs = pace(data, "spin" if kind == "field" else kind, seconds)
     if frames_only:  # quick look: a few frames
         imgs = [frame(xs[int(i)]) for i in np.linspace(0, len(xs) - 1, frames_only)]
         close()
         return imgs
-    write_movie(frame, xs, HERE / f"{name}.mp4", hold=(0.6, 1.4) if kind == "spin" else (0.8, 2.0))
+    if kind == "field":  # a seamless loop: no hold, and the last frame (= the first) left out
+        xs = xs[:-1]
+    hold = {"spin": (0.6, 1.4), "field": (0, 0)}.get(kind, (0.8, 2.0))
+    write_movie(frame, xs, HERE / f"{name}.mp4", hold=hold)
     close()

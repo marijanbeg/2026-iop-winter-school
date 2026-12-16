@@ -45,6 +45,10 @@ jupyter lab notebooks/
   solver, each with its own simulator diagram (figures from `slides/figures.py`);
 - a live-demo slide with a Binder QR code.
 
+Later edits are made by hand in PowerPoint, so `edit_deck.py` is not run again (it would undo them).
+`slides/patch_deck.py` adds to the current deck in place instead: Part 0 (motivation), the animated
+M(r, t) field, K_eff on the demagnetisation slide and the Ubermag website screenshot.
+
 All simulations are in `slides/sims/`: `sims.py` defines each one (name, slide, energy terms,
 sample, initial state), `data/<name>.npz` holds the recorded spins, and `<name>.mp4` is the
 movie (with `<name>.poster.png` and `<name>.end.png`, its first and last frames).

@@ -699,7 +699,7 @@ def fit_titles(prs):
 
 def check_bounds(prs, slides):
     for i, s in enumerate(prs.slides, 1):
-        if s not in slides:
+        if s.slide_id not in {x.slide_id for x in slides}:
             continue
         for sh in s.shapes:
             r, b = (sh.left + sh.width) / E, (sh.top + sh.height) / E

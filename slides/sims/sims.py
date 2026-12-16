@@ -335,6 +335,26 @@ def _():
     return runs[0][0], np.stack([m for _, m in runs], axis=1)
 
 
+# an analytic field for the "Magnetisation field" slide: no simulation, just some M(r, t)
+@sim("00_magnetisation-field", "Magnetisation field",
+     "Not a simulation: an analytic field m(r, t) on a 14 x 8 grid, varying in space and in time "
+     "(tilt and in-plane angle are travelling waves), periodic in t so the clip loops.",
+     kind="field", elevation=40)
+def _():
+    nx, ny, nt = 14, 8, 401
+    x, y = np.meshgrid(np.arange(nx), np.arange(ny))
+    x, y = x.ravel().astype(float), y.ravel().astype(float)
+    t = np.linspace(0, 1, nt)
+    ms = []
+    for ti in t:
+        ph = 2 * np.pi * ti
+        theta = 1.0 + 0.7 * np.sin(2 * np.pi * x / nx - ph) * np.cos(2 * np.pi * y / ny + ph)
+        phi = 2 * np.pi * (x + 0.5 * y) / nx + ph + 0.8 * np.sin(2 * np.pi * y / ny - 2 * ph)
+        ms.append(np.column_stack([np.sin(theta) * np.cos(phi), np.sin(theta) * np.sin(phi), np.cos(theta)]))
+    pts = np.column_stack([x, y, np.zeros_like(x)])  # nm, one cell per nm
+    return t, np.array(ms), pts
+
+
 # ----------------------------------------------------------------------------- sampling and running
 def grid_points(field, top, side, side_axis):
     """Positions (nm) of the top grid and of the side row, at the middle z layer."""
@@ -373,6 +393,12 @@ def probe(field, pts):
 def run(name):
     entry = SIMS[name]
     DATA.mkdir(exist_ok=True)
+    if entry["kind"] == "field":
+        t, m, pts = entry["build"]()
+        np.savez_compressed(DATA / f"{name}.npz", t=t, top=m.astype(np.float32), side=m.astype(np.float32),
+                            top_pts=pts, side_pts=pts, side_axis="x")
+        print(f"{name}: {len(t)} frames (analytic)")
+        return
     if entry["kind"] == "spin":
         t, m = entry["build"]()
         m = m if m.ndim == 3 else m[:, None, :]
