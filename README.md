@@ -13,7 +13,7 @@ the notebook installs Ubermag and OOMMF, which takes about 1–2 minutes.
 | notebook | what it does | runtime |
 |---|---|---|
 | [`notebooks/micromagnetics-demo.ipynb`](notebooks/micromagnetics-demo.ipynb) | **Live demo.** A domain-wall pair driven by a current into a wide region turns into a skyrmion (Y. Zhou and M. Ezawa, [Nat. Commun. 5, 4652 (2014)](https://doi.org/10.1038/ncomms5652)). | < 1 min |
-| [`notebooks/textures.ipynb`](notebooks/textures.ipynb) | The five *predict → reveal* rounds from the lecture: energy competition gives a uniform state, a domain wall, a vortex, spirals, and a skyrmion. | ~1 min |
+| [`notebooks/textures.ipynb`](notebooks/textures.ipynb) | Energy competition, as in the lecture: it gives a uniform state, a domain wall, a vortex, spirals, and a skyrmion. | ~1 min |
 
 ## Run locally
 
@@ -28,24 +28,42 @@ jupyter lab notebooks/
 `slides/micromagnetics-iop2026.pptx` is the lecture deck. It is the 2020 workshop deck,
 `slides/slides.pptx` (kept unchanged), with small edits made by a script:
 
-- obsolete slides removed (organisation, licence, survey);
-- factual fixes, current Ubermag API, and updated links and citations;
-- an extended demagnetisation part;
-- five *"What will we get?"* predict → reveal rounds whose movies are rendered from the simulations in
-  `notebooks/textures.ipynb`, in the style of the original clips;
-- a live-demo slide with Binder and Colab QR codes.
+- obsolete slides removed (organisation, licence, survey) and Part 2 cut down to the package map,
+  a short skeleton and the demo;
+- factual fixes, current Ubermag API, and updated links and citations; Calibri everywhere;
+- equations kept as editable PowerPoint math, rebuilt from LaTeX (via pandoc) one clean box each;
+- an extended demagnetisation part, with a ring of twelve cubes that close their flux;
+- every animation re-simulated in one style (spheres and 3D arrows, evenly paced, with a time
+  axis). Chains show a view along the chain (all spins at one point) next to the exact side view.
+  2D textures show a straight-down top view (up/down spins marked) and the side row through the
+  middle. Precession and damping get one clip each, and LLG one clip (LLG = precession + damping);
+- six *combining energies* slides (no answers on the slides, no numbers, so they can be reordered),
+  each starting from a random state: exchange with Zeeman, anisotropy, anisotropy + demag, DMI,
+  demag (disk), and the 2D skyrmion case;
+- dynamics beyond LLG (Zhang-Li, Slonczewski), and the drivers as separate algorithms on the same
+  system: time integration, energy minimisation (conjugate gradient, initial state), eigenvalue
+  solver, each with its own simulator diagram (figures from `slides/figures.py`);
+- a live-demo slide with a Binder QR code.
+
+All simulations are in `slides/sims/`: `sims.py` defines each one (name, slide, energy terms,
+sample, initial state), `data/<name>.npz` holds the recorded spins, and `<name>.mp4` is the
+movie (with `<name>.poster.png` and `<name>.end.png`, its first and last frames).
+`python slides/sims/sims.py list` prints what each one shows.
 
 To rebuild it:
 
 ```bash
 micromamba create -f slides/environment.yml -p .tools/env
-# 1. record the simulations: set RECORD = True in notebooks/textures.ipynb and run it (in notebooks/)
-# 2. render the movies (top view, spheres + arrows)
-micromamba run -p .tools/env python slides/render3d.py movies notebooks slides/assets/sims
+# 1. simulate (OOMMF) and 2. render the movies; both accept names or prefixes, e.g. "13" or "chain"
+micromamba run -p .tools/env python slides/sims/sims.py run
+micromamba run -p .tools/env python slides/sims/sims.py render
 # 3. apply the edits to the original deck
+micromamba run -p .tools/env python slides/figures.py
 micromamba run -p .tools/env python slides/edit_deck.py
 slides/preview.sh   # PDF + contact sheets in slides/preview/ (LibreOffice)
 ```
+
+`notebooks/textures.ipynb` runs similar energy combinations for students, with plots instead of movies.
 
 ## More
 

@@ -12,3 +12,6 @@ slides/_render/
 slides/assets/eq/
 slides/assets/qr/
 slides/preview/
+
+# temporary OOMMF folders of slides/sims/sims.py
+slides/sims/data/_work-*/
