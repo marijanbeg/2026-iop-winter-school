@@ -3,16 +3,14 @@
 **IOP Magnetism Winter School 2026** · 18 December 2026, 09:20–10:05 · Marijan Beg (Imperial College London)
 
 [![Binder](https://mybinder.org/badge_logo.svg)](https://mybinder.org/v2/gh/marijanbeg/2026-iop-winter-school/HEAD?urlpath=lab/tree/notebooks/micromagnetics-demo.ipynb)
-[![Open in Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/marijanbeg/2026-iop-winter-school/blob/main/notebooks/micromagnetics-demo.ipynb)
 
 ## Run the notebooks: nothing to install
 
-Click **Binder** above. It takes 1–2 minutes to start. If Binder is busy, use **Colab**: the first cell of
-the notebook installs Ubermag and OOMMF, which takes about 1–2 minutes.
+Click **Binder** above. It takes 1–2 minutes to start.
 
 | notebook | what it does | runtime |
 |---|---|---|
-| [`notebooks/micromagnetics-demo.ipynb`](notebooks/micromagnetics-demo.ipynb) | **Live demo.** A domain-wall pair driven by a current into a wide region turns into a skyrmion (Y. Zhou and M. Ezawa, [Nat. Commun. 5, 4652 (2014)](https://doi.org/10.1038/ncomms5652)). | < 1 min |
+| [`notebooks/micromagnetics-demo.ipynb`](notebooks/micromagnetics-demo.ipynb) | **Live demo (5–10 min).** Builds the three ingredients of a simulation one by one (initial magnetisation, energy, dynamics; see `llg-simulator.png`), relaxes the state, runs the time driver, and ends with a time slider. A domain-wall pair driven by a current into a wide region turns into a skyrmion (Y. Zhou and M. Ezawa, [Nat. Commun. 5, 4652 (2014)](https://doi.org/10.1038/ncomms5652)). | < 1 min |
 | [`notebooks/textures.ipynb`](notebooks/textures.ipynb) | Energy competition, as in the lecture: it gives a uniform state, a domain wall, a vortex, spirals, and a skyrmion. | ~1 min |
 
 ## Run locally
@@ -42,7 +40,8 @@ jupyter lab notebooks/
   demag (disk), and the 2D skyrmion case;
 - dynamics beyond LLG (Zhang-Li, Slonczewski), and the drivers as separate algorithms on the same
   system: time integration, energy minimisation (conjugate gradient, initial state), eigenvalue
-  solver, each with its own simulator diagram (figures from `slides/figures.py`);
+  solver, each with its own simulator diagram (figures from `slides/figures.py`, which also draws
+  `notebooks/llg-simulator.png` for the demo notebook);
 - a live-demo slide with a Binder QR code.
 
 Later edits are made by hand in PowerPoint, so `edit_deck.py` is not run again (it would undo them).
