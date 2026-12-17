@@ -22,7 +22,8 @@
 
 Later edits are made by hand in PowerPoint, so [`edit_deck.py`](edit_deck.py) is not run again (it would
 undo them). [`patch_deck.py`](patch_deck.py) adds to the current deck in place instead: Part 0 (motivation),
-the animated M(r, t) field, K_eff on the demagnetisation slide and the Ubermag website screenshot.
+the animated M(r, t) field, K_eff on the demagnetisation slide, the Ubermag website screenshot, the email and
+profile link, "Why Ubermag?" and the closing slide.
 
 [`figures.py`](figures.py) draws the static figures: the driver slides' figures in `assets/fig/` and the
 demo notebook's `../notebooks/figures/llg-simulator.png` and `sample.png`.
