@@ -5,6 +5,7 @@ channels:
 dependencies:
   - python=3.12
   - ubermag=2026.12
+  - jupyter_bokeh     # time slider (Panel) in VS Code
   - oommf=2.1a0
   - matplotlib
   - imageio
