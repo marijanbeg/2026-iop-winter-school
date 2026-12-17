@@ -25,13 +25,13 @@ undo them). [`patch_deck.py`](patch_deck.py) adds to the current deck in place i
 the animated M(r, t) field, K_eff on the demagnetisation slide and the Ubermag website screenshot.
 
 [`figures.py`](figures.py) draws the static figures: the driver slides' figures in `assets/fig/` and the
-demo notebook's `../notebooks/llg-simulator.png` and `../notebooks/sample.png`.
+demo notebook's `../notebooks/figures/llg-simulator.png` and `sample.png`.
 
 All simulations are in [`sims/`](sims): `sims.py` defines each one (name, slide, energy terms,
 sample, initial state), `data/<name>.npz` holds the recorded spins, and `<name>.mp4` is the
 movie (with `<name>.poster.png` and `<name>.end.png`, its first and last frames).
 `python slides/sims/sims.py list` prints what each one shows.
-[`../notebooks/textures.ipynb`](../notebooks/textures.ipynb) runs similar energy combinations, with plots
+[`../dev/textures.ipynb`](../dev/textures.ipynb) runs similar energy combinations, with plots
 instead of movies.
 
 ## Rebuild

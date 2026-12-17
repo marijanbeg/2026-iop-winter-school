@@ -24,7 +24,7 @@ import numpy as np
 HERE = pathlib.Path(__file__).resolve().parent
 DATA = HERE / "data"
 
-# thin-film parameters of the 2D skyrmion sample (as in notebooks/textures.ipynb)
+# thin-film parameters of the 2D skyrmion sample (as in dev/textures.ipynb)
 MS, A, D, K = 5.8e5, 15e-12, 3e-3, 0.4e6
 
 

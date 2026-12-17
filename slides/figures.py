@@ -1,7 +1,7 @@
 """Figures for the driver slides (energy minimisation, conjugate gradient, eigenvalue solver).
 
 Run: python slides/figures.py  -> slides/assets/fig/*.png (used by edit_deck.py)
-                                   notebooks/llg-simulator.png, sample.png (demo notebook)
+                                   notebooks/figures/llg-simulator.png, sample.png (demo notebook)
 """
 import pathlib
 
@@ -12,7 +12,7 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 OUT = pathlib.Path(__file__).resolve().parent / "assets" / "fig"
-NOTEBOOKS = pathlib.Path(__file__).resolve().parents[1] / "notebooks"
+NOTEBOOKS = pathlib.Path(__file__).resolve().parents[1] / "notebooks" / "figures"
 GREY, BLUE, RED, LIGHT, ORANGE, GREEN = "#838686", "#007FFF", "#AD0000", "#D0D3D3", "#F26B21", "#1E9E5A"
 plt.rcParams.update({"font.family": "Carlito", "font.size": 22, "axes.edgecolor": GREY, "axes.labelcolor": GREY,
                      "xtick.color": GREY, "ytick.color": GREY, "text.color": GREY})

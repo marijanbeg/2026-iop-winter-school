@@ -5,7 +5,9 @@ __pycache__/
 
 # simulation output written by oommfc next to the notebooks
 notebooks/*/
+!notebooks/figures/
 notebooks/_*.ipynb
+dev/*/
 
 # build/preview scratch
 slides/_render/
