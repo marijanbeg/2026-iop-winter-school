@@ -17,3 +17,5 @@ slides/preview/
 
 # temporary OOMMF folders of slides/sims/sims.py
 slides/sims/data/_work-*/
+
+.DS_Store
